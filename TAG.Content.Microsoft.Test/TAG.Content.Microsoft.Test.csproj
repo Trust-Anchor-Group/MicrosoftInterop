@@ -23,12 +23,15 @@
     <None Remove="Documents\TableOfContents.docx" />
     <None Remove="Documents\Tables.docx" />
     <None Remove="Documents\TablesAndNotes.docx" />
+    <None Remove="Documents\Values.docx" />
     <None Remove="Expected\Fields.md" />
     <None Remove="Expected\Figures.md" />
     <None Remove="Expected\Frames.md" />
     <None Remove="Expected\Lists.md" />
     <None Remove="Expected\Markdown\MultiParagraphList.md" />
     <None Remove="Expected\Markdown\TablesAndNotes.md" />
+    <None Remove="Expected\Markdown\Values.Encoded.md" />
+    <None Remove="Expected\Markdown\Values.md" />
     <None Remove="Expected\Notes.md" />
     <None Remove="Expected\Paragraphs.md" />
     <None Remove="Expected\Script\Diagram.script" />
@@ -55,10 +58,19 @@
     <Content Include="Documents\TablesAndNotes.docx">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </Content>
+    <Content Include="Documents\Values.docx">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
     <Content Include="Expected\Markdown\MultiParagraphList.md">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </Content>
     <Content Include="Expected\Markdown\TablesAndNotes.md">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="Expected\Markdown\Values.Encoded.md">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="Expected\Markdown\Values.md">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </Content>
     <Content Include="Expected\Script\Image.script">

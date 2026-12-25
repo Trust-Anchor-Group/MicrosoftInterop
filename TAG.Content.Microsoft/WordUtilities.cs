@@ -54,9 +54,23 @@ namespace TAG.Content.Microsoft
 		/// <returns>Generated Markdown.</returns>
 		public static string ExtractAsMarkdown(string WordFileName, out string Language)
 		{
+			return ExtractAsMarkdown(WordFileName, false, out Language);
+		}
+
+		/// <summary>
+		/// Extracts the contents of a Word file to Markdown.
+		/// </summary>
+		/// <param name="WordFileName">File name of Word document.</param>
+		/// <param name="EncodeValues">If dates, times and numbers in content controls and form fields should be encoded as in XML in the
+		/// header of the Markdown document (true), instead of as they are displayed in the Word document (false). Times that are not
+		/// recognized are left empty.</param>
+		/// <param name="Language">Language of document.</param>
+		/// <returns>Generated Markdown.</returns>
+		public static string ExtractAsMarkdown(string WordFileName, bool EncodeValues, out string Language)
+		{
 			using WordprocessingDocument Doc = WordprocessingDocument.Open(WordFileName, false);
 			
-			return ExtractAsMarkdown(Doc, WordFileName, out Language);
+			return ExtractAsMarkdown(Doc, WordFileName, EncodeValues, out Language);
 		}
 
 		/// <summary>
@@ -124,6 +138,21 @@ namespace TAG.Content.Microsoft
 		/// <returns>Markdown</returns>
 		public static string ExtractAsMarkdown(WordprocessingDocument Doc, string WordFileName, out string Language)
 		{
+			return ExtractAsMarkdown(Doc, WordFileName, false, out Language);
+		}
+
+		/// <summary>
+		/// Extracts the contents of a Word file to Markdown.
+		/// </summary>
+		/// <param name="Doc">Document to convert</param>
+		/// <param name="WordFileName">File name of Word document.</param>
+		/// <param name="EncodeValues">If dates, times and numbers in content controls and form fields should be encoded as in XML in the
+		/// header of the Markdown document (true), instead of as they are displayed in the Word document (false). Times that are not
+		/// recognized are left empty.</param>
+		/// <param name="Language">Language of document.</param>
+		/// <returns>Markdown</returns>
+		public static string ExtractAsMarkdown(WordprocessingDocument Doc, string WordFileName, bool EncodeValues, out string Language)
+		{
 			StringBuilder Markdown = new StringBuilder();
 			Document MainDocument = Doc.MainDocumentPart.Document;
 			FormattingStyle Style = new FormattingStyle();
@@ -131,7 +160,8 @@ namespace TAG.Content.Microsoft
 			{
 				Doc = Doc,
 				FileName = WordFileName,
-				FileSize = GetFileSize(WordFileName)
+				FileSize = GetFileSize(WordFileName),
+				EncodeValues = EncodeValues
 			};
 			int StartLen = Markdown.Length;
 
@@ -1911,6 +1941,15 @@ namespace TAG.Content.Microsoft
 									StringBuilder Description = new StringBuilder();
 									ExportAsMarkdown(SdtContentRun.Elements(), Description, Style, State);
 
+									if (State.EncodeValues && FieldValues.TryEncode(SdtContentRun, out ParameterType DateType, out string Date))
+									{
+										Style.ParameterType = DateType;
+										Style.DefaultValue = Date;
+
+										if (DateType != ParameterType.Date)
+											Description.Clear();	// A text that is not recognized, such as 15, must not become a time (or 15 days) later.
+									}
+
 									if (Style.ParameterType.Value == ParameterType.Boolean &&
 										Style.Checked.HasValue)
 									{
@@ -1993,6 +2032,16 @@ namespace TAG.Content.Microsoft
 									Markdown.Append("[%");
 									Markdown.Append(Style.Alias);
 									Markdown.Append(']');
+
+									ParameterType FieldType = Style.ParameterType.Value;
+
+									if (State.EncodeValues && FieldValues.TryEncode(FieldChar, ref FieldType, out string DefaultValue))
+									{
+										Style.ParameterType = FieldType;
+
+										if (!(DefaultValue is null) || FieldType != ParameterType.Date)
+											Style.DefaultValue = DefaultValue;	// 3:30 without AM or PM, for instance, must not become a time later.
+									}
 
 									if (string.IsNullOrEmpty(Style.DefaultValue))
 										State.AddMetaData(Style.Alias, Description.ToString());
@@ -2101,6 +2150,11 @@ namespace TAG.Content.Microsoft
 								}
 							}
 							else
+								State.UnrecognizedElement(Element);
+							break;
+
+						case "format":
+							if (!(Element is Format))
 								State.UnrecognizedElement(Element);
 							break;
 
@@ -3285,6 +3339,7 @@ namespace TAG.Content.Microsoft
 			public long? FileSize;
 			public string CaptionMarker = null;
 			public bool SupressNextBookmark = false;
+			public bool EncodeValues = false;
 
 			public void UnrecognizedElement(OpenXmlElement Element)
 			{

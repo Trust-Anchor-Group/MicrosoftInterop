@@ -38,6 +38,11 @@
 		/// <summary>
 		/// Number entry.
 		/// </summary>
-		Number
+		Number,
+
+		/// <summary>
+		/// Date and time entry.
+		/// </summary>
+		DateTime
 	}
 }
